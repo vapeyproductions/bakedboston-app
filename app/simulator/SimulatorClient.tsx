@@ -295,21 +295,6 @@ type MetricDefinition = {
   format: (value: number | null | undefined, result: PolicyResult) => string;
 };
 
-type MetricGroup = {
-  title: string;
-  description: string;
-  metrics: MetricDefinition[];
-};
-
-const impactPillars = [
-  { key: "impactServiceScore", methodologyKey: "service" },
-  { key: "impactFoodScore", methodologyKey: "food" },
-  { key: "impactEnvironmentScore", methodologyKey: "environment" },
-  { key: "impactEquityScore", methodologyKey: "equity" },
-  { key: "impactVolunteerScore", methodologyKey: "volunteer" },
-  { key: "impactEfficiencyScore", methodologyKey: "efficiency" },
-] as const;
-
 const comparisonPaperUrls: Record<string, string> = {
   nair_2018_coverage_first: "https://doi.org/10.1016/j.seps.2017.06.003",
   xue_zou_2025_total_curb: "https://doi.org/10.1016/j.clscn.2025.100253",
@@ -317,67 +302,73 @@ const comparisonPaperUrls: Record<string, string> = {
   rey_2018_equitable_allocation: "https://doi.org/10.1016/j.tre.2018.02.001",
 };
 
-const metricGroups: MetricGroup[] = [
+const comparisonPolicyOrder = [
+  "bakedboston_mip",
+  "nair_2018_coverage_first",
+  "horner_2021_slsf_noz",
+  "xue_zou_2025_total_curb",
+  "rey_2018_equitable_allocation",
+] as const;
+
+const comparisonPolicyNames: Record<string, string> = {
+  bakedboston_mip: "BakedBoston",
+  nair_2018_coverage_first: "Nair et al.",
+  horner_2021_slsf_noz: "Horner et al.",
+  xue_zou_2025_total_curb: "Xue–Zou",
+  rey_2018_equitable_allocation: "Rey et al.",
+};
+
+const compactPolicyLabel = (policy: string) => comparisonPolicyNames[policy] ?? policy;
+
+const comparisonMetrics: MetricDefinition[] = [
   {
-    title: "Pickup service and pantry reach",
-    description: "Each approach is tested on the same simulated day.",
-    metrics: [
-      { key: "bakeryPickupCoverage", label: "Bakery pickup coverage", explanation: "Eligible food-ready pickup occurrences completed.", direction: "higher", format: (value) => percent(value) },
-      { key: "completedDeliveries", label: "Completed deliveries", explanation: "Successful bakery-to-pantry deliveries.", direction: "higher", format: (value) => numeric(value, 0) },
-      { key: "unservedPickups", label: "Unserved pickups", explanation: "Food-ready bakery windows that expired without assignment.", direction: "lower", format: (value) => numeric(value, 0) },
-      {
-        key: "pantryCoverageCount",
-        label: "Pantry coverage",
-        explanation: "Unique pantries served, with the share of available pantries in parentheses.",
-        direction: "higher",
-        format: (value, result) => `${numeric(value, 0)} (${percent(result.metrics.pantryCoveragePercentage)})`,
-      },
-      { key: "pantryServiceGini", label: "Distribution fairness (Gini)", explanation: "Zero is perfectly even; lower is fairer.", direction: "lower", format: (value) => numeric(value, 3) },
-    ],
+    key: "foodSavedKg",
+    label: "Food distributed",
+    explanation: "Kilograms ultimately reaching recipients after bakery usability and pantry distribution are applied.",
+    direction: "higher",
+    format: (value) => `${numeric(value, 1)} kg`,
   },
   {
-    title: "Food recovery and waste",
-    description: "How much food is recovered for people and how much is left over.",
-    metrics: [
-      { key: "foodSavedKg", label: "Food recovered", explanation: "Selected route food × bakery usability × pantry distribution fraction.", direction: "higher", format: (value) => `${numeric(value, 1)} kg` },
-      { key: "foodWastedKg", label: "Food wasted", explanation: "Uncollected bakery food plus pantry residual from completed deliveries.", direction: "lower", format: (value) => `${numeric(value, 1)} kg` },
-      { key: "uncollectedBakeryFoodKg", label: "Not picked up", explanation: "Food at available bakery occurrences with no completed delivery.", direction: "lower", format: (value) => `${numeric(value, 1)} kg` },
-      { key: "collectedNotDistributedKg", label: "Pantry residual", explanation: "All collected food that is not ultimately distributed, disposed of through the destination pantry.", direction: "lower", format: (value) => `${numeric(value, 1)} kg` },
-    ],
+    key: "foodSavedDistributionGini",
+    label: "Food-distribution inequality",
+    explanation: "Gini coefficient for food distributed across pantries; lower means more equitable.",
+    direction: "lower",
+    format: (value) => numeric(value, 3),
   },
   {
-    title: "Environmental result",
-    description: "Environmental results include travel and food that is not ultimately used.",
-    metrics: [
-      { key: "totalDirectKgCO2e", label: "Total direct CO₂e", explanation: "Transport plus the fixed waste-pathway results for both uncollected and residual food.", direction: "lower", format: (value) => `${numeric(value, 2)} kg CO₂e` },
-      { key: "transportKgCO2e", label: "Transportation CO₂e", explanation: "Route cargo mass × route kilometres × the fixed transport coefficient.", direction: "lower", format: (value) => `${numeric(value, 2)} kg CO₂e` },
-      { key: "wastePathwayKgCO2e", label: "Waste-pathway CO₂e", explanation: "Net landfill, pig-farm, and compost pathway result; a negative value represents a modeled credit.", direction: "lower", format: (value) => `${numeric(value, 2)} kg CO₂e` },
-      { key: "netEnvironmentalBenefitKgCO2e", label: "Net environmental benefit", explanation: "Avoided waste result minus tonne-kilometre transport emissions.", direction: "higher", format: (value) => `${numeric(value, 1)} kg CO₂e` },
-    ],
+    key: "pantryServiceGini",
+    label: "Pantry-service inequality",
+    explanation: "Gini coefficient for pantry service; lower means more equitable.",
+    direction: "lower",
+    format: (value) => numeric(value, 3),
   },
   {
-    title: "Driver experience",
-    description: "How convenient the selected routes are for volunteers.",
-    metrics: [
-      { key: "averageDriveMinutes", label: "Mean driving time", explanation: "Average driving minutes per selected route.", direction: "lower", format: (value) => `${numeric(value)} min` },
-      { key: "averageDistanceMiles", label: "Mean distance", explanation: "Approximate average miles per selected route.", direction: "lower", format: (value) => `${numeric(value, 2)} mi` },
-      { key: "averageTotalTripDurationMinutes", label: "Mean total trip duration", explanation: "Driving, waiting at facilities, pickup, and drop-off time combined.", direction: "lower", format: (value) => `${numeric(value)} min` },
-      { key: "expectedDriverAcceptanceRate", label: "Estimated driver fit", explanation: "Mean predicted probability based on drive burden and requested time/location fit.", direction: "higher", format: (value) => percent(value, 1) },
-      {
-        key: "offersLikelyAccepted",
-        label: "Likely accepted routes",
-        explanation: "Count and percentage with sigmoid probability at least 50%.",
-        direction: "higher",
-        format: (value, result) => `${numeric(value, 0)} (${percent(result.metrics.likelyAcceptanceRate, 1)})`,
-      },
-      {
-        key: "offersLikelyRejected",
-        label: "Likely rejected routes",
-        explanation: "Count and percentage with sigmoid probability below 50%.",
-        direction: "lower",
-        format: (value, result) => `${numeric(value, 0)} (${percent(result.metrics.likelyRejectionRate, 1)})`,
-      },
-    ],
+    key: "netEnvironmentalBenefitKgCO2e",
+    label: "Net CO₂e benefit",
+    explanation: "Avoided waste-pathway emissions after transportation emissions are deducted.",
+    direction: "higher",
+    format: (value) => `${numeric(value, 1)} kg`,
+  },
+  {
+    key: "pantryCoveragePercentage",
+    label: "Pantry coverage",
+    explanation: "Share of available pantries receiving at least one completed delivery.",
+    direction: "higher",
+    format: (value) => percent(value, 1),
+  },
+  {
+    key: "averageDriveMinutes",
+    label: "Average drive",
+    explanation: "Mean driving minutes per completed delivery; lower is more convenient for volunteers.",
+    direction: "lower",
+    format: (value) => `${numeric(value, 1)} min`,
+  },
+  {
+    key: "expectedDriverAcceptanceRate",
+    label: "Expected acceptance",
+    explanation: "Mean modeled probability that volunteers accept offered routes.",
+    direction: "higher",
+    format: (value) => percent(value, 1),
   },
 ];
 
@@ -424,6 +415,7 @@ export function SimulatorClient({ data }: Props) {
   });
   const [isRunning, setIsRunning] = useState(false);
   const [runError, setRunError] = useState("");
+  const [selectedComparisonMetricKey, setSelectedComparisonMetricKey] = useState(comparisonMetrics[0].key);
   const mip = payload.results.find((result) => result.policy === "bakedboston_mip") ?? payload.results[0];
   const initialReplay = interestingReplay(mip);
   const [dayIndex, setDayIndex] = useState(initialReplay.dayIndex);
@@ -451,17 +443,34 @@ export function SimulatorClient({ data }: Props) {
     [mip.days],
   );
 
-  const totalImpactLeader = useMemo(() => {
-    const scored = payload.results.filter(
-      (result) => typeof result.metrics.totalImpactScore === "number",
-    );
-    if (!scored.length) return null;
-    return scored.reduce((best, result) =>
-      Number(result.metrics.totalImpactScore) > Number(best.metrics.totalImpactScore)
-        ? result
-        : best,
-    );
-  }, [payload.results]);
+  const comparisonResults = useMemo(
+    () => [...payload.results].sort((left, right) => {
+      const leftIndex = comparisonPolicyOrder.indexOf(left.policy as typeof comparisonPolicyOrder[number]);
+      const rightIndex = comparisonPolicyOrder.indexOf(right.policy as typeof comparisonPolicyOrder[number]);
+      return (leftIndex < 0 ? comparisonPolicyOrder.length : leftIndex)
+        - (rightIndex < 0 ? comparisonPolicyOrder.length : rightIndex);
+    }),
+    [payload.results],
+  );
+
+  const selectedComparisonMetric = comparisonMetrics.find(
+    (metric) => metric.key === selectedComparisonMetricKey,
+  ) ?? comparisonMetrics[0];
+  const selectedMetricValues = comparisonResults
+    .map((result) => result.metrics[selectedComparisonMetric.key])
+    .filter((value): value is number => typeof value === "number");
+  const selectedMetricMinimum = selectedMetricValues.length ? Math.min(...selectedMetricValues) : 0;
+  const selectedMetricMaximum = selectedMetricValues.length ? Math.max(...selectedMetricValues) : 0;
+
+  const selectedMetricRelativeResult = (value: number | null | undefined) => {
+    if (typeof value !== "number") return 0;
+    if (selectedMetricMaximum === selectedMetricMinimum) return 100;
+    const span = selectedMetricMaximum - selectedMetricMinimum;
+    const normalized = selectedComparisonMetric.direction === "lower"
+      ? (selectedMetricMaximum - value) / span
+      : (value - selectedMetricMinimum) / span;
+    return Math.round(Math.max(0, Math.min(1, normalized)) * 100);
+  };
 
   const pickupWindowsByBakery = useMemo(() => {
     const windows = new Map<string, PickupWindow[]>();
@@ -598,6 +607,12 @@ export function SimulatorClient({ data }: Props) {
       });
       const result = await response.json() as SimulationPayload & { error?: string };
       if (!response.ok) throw new Error(result.error ?? "The custom simulation could not be completed.");
+      const missingPolicies = comparisonPolicyOrder.filter(
+        (policy) => !result.results.some((policyResult) => policyResult.policy === policy),
+      );
+      if (missingPolicies.length) {
+        throw new Error(`The optimizer did not return every comparison model: ${missingPolicies.map(compactPolicyLabel).join(", ")}. Please try this custom simulation again.`);
+      }
       setPayload(result);
       setViewMode("custom");
       setResultMode("custom");
@@ -623,10 +638,15 @@ export function SimulatorClient({ data }: Props) {
   return (
     <main className={styles.page}>
       <header className={styles.header}>
-        <Link className={styles.brand} href="/" aria-label="BakedBoston home">
-          <span className={styles.logo}>B</span>
-          <span>BakedBoston</span>
-        </Link>
+        <div className={styles.headerIdentity}>
+          <Link className={styles.brand} href="/" aria-label="BakedBoston home">
+            <span className={styles.logo}>B</span>
+            <span>BakedBoston</span>
+          </Link>
+          <Link className={styles.returnHome} href="/">
+            Return to Home Page to learn more about the project
+          </Link>
+        </div>
         <nav className={styles.nav} aria-label="Simulator navigation">
           <a href="#replay">Replay</a>
           <a href="#comparison">Comparison</a>
@@ -1248,57 +1268,82 @@ export function SimulatorClient({ data }: Props) {
           </div>
         </div>
 
-        <section className={styles.impactSummary} aria-labelledby="total-impact-heading">
-          <div className={styles.impactHeading}>
+        <section className={styles.outcomeComparison} aria-labelledby="seven-outcome-heading">
+          <div className={styles.outcomeComparisonHeading}>
             <div>
-              <p className={styles.panelLabel}>SIX NON-DUPLICATED OUTCOME PILLARS</p>
-              <h3 id="total-impact-heading">{payload.totalImpactMethodology?.label ?? "Balanced Total Impact"}</h3>
+              <p className={styles.panelLabel}>SEVEN DIRECT OUTCOMES</p>
+              <h3 id="seven-outcome-heading">Compare this simulation</h3>
               <p>
-                {payload.totalImpactMethodology?.description ??
-                  "An equal-weight summary of service, food, environment, equity, volunteer fit, and route efficiency."}
+                {resultMode === "custom"
+                  ? "This custom run evaluates all five routing approaches on food, equity, environment, coverage, and volunteer practicality."
+                  : "This saved scenario evaluates all five routing approaches on food, equity, environment, coverage, and volunteer practicality."} There is no composite score here: each outcome remains visible on its own terms.
               </p>
             </div>
-            <div className={styles.impactLeader}>
-              <span>Highest balanced impact</span>
-              <strong>{totalImpactLeader ? payload.policyMetadata[totalImpactLeader.policy]?.label ?? totalImpactLeader.policy : "—"}</strong>
-              <small>{numeric(totalImpactLeader?.metrics.totalImpactScore, 1)} / 100 in this scenario</small>
-            </div>
+            <label className={styles.outcomeMetricSelect}>
+              <span>Chart metric</span>
+              <select
+                aria-label="Chart metric"
+                onChange={(event) => setSelectedComparisonMetricKey(event.target.value)}
+                value={selectedComparisonMetric.key}
+              >
+                {comparisonMetrics.map((metric) => <option key={metric.key} value={metric.key}>{metric.label}</option>)}
+              </select>
+            </label>
           </div>
 
-          <div className={styles.impactCards}>
-            {payload.results.map((result) => {
-              const isLeader = result.policy === totalImpactLeader?.policy;
-              return (
-                <article className={isLeader ? styles.impactWinner : ""} key={`impact-${result.policy}`}>
-                  <div className={styles.impactScoreHeader}>
-                    <div>
-                      <span>{isLeader ? "BEST BALANCED RESULT" : "TOTAL IMPACT"}</span>
-                      <h4>{payload.policyMetadata[result.policy]?.label ?? result.policy}</h4>
+          <div className={styles.outcomeChart}>
+            <div aria-live="polite" className={styles.outcomeChartTitle}>
+              <div>
+                <strong>{selectedComparisonMetric.label}</strong>
+                <span>{selectedComparisonMetric.explanation}</span>
+              </div>
+              <small>{selectedComparisonMetric.direction === "lower" ? "Lower is better" : "Higher is better"}</small>
+            </div>
+            <div className={styles.outcomeBars}>
+              {comparisonResults.map((result) => {
+                const value = result.metrics[selectedComparisonMetric.key];
+                const isBest = metricWinner(selectedComparisonMetric, result);
+                return (
+                  <div className={styles.outcomeBarRow} key={`bar-${selectedComparisonMetric.key}-${result.policy}`}>
+                    <span>{compactPolicyLabel(result.policy)}</span>
+                    <div aria-hidden="true" className={styles.outcomeBarTrack}>
+                      <i
+                        className={`${styles.outcomeBarFill} ${result.policy === "bakedboston_mip" ? styles.bakedBostonBar : ""} ${isBest ? styles.bestOutcomeBar : ""}`}
+                        style={{ width: `${selectedMetricRelativeResult(value)}%` }}
+                      />
                     </div>
-                    <strong>{numeric(result.metrics.totalImpactScore, 1)}<small>/100</small></strong>
+                    <strong>{selectedComparisonMetric.format(value, result)}</strong>
                   </div>
-                  <div className={styles.pillarGrid}>
-                    {impactPillars.map((pillar) => {
-                      const methodology = payload.totalImpactMethodology?.pillars[pillar.methodologyKey];
-                      return (
-                        <div key={`${result.policy}-${pillar.key}`} title={methodology?.description}>
-                          <span>{methodology?.label ?? pillar.methodologyKey}</span>
-                          <strong>{numeric(result.metrics[pillar.key], 1)}</strong>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </article>
-              );
-            })}
+                );
+              })}
+            </div>
+            <p className={styles.outcomeChartNote}>Bar length shows relative performance within this custom simulation; the value at right is the reported result.</p>
           </div>
-          <p className={styles.impactCaveat}>
-            A simple snapshot across service, food, environment, fairness, volunteer fit, and efficiency. The full results below show the trade-offs behind it.
-          </p>
+
+          <div className={styles.metricTable} role="table" aria-label="Seven direct outcome comparison">
+            <div className={styles.metricHeader} role="row">
+              <span>Measure</span>
+              {comparisonResults.map((result) => <span key={`outcome-header-${result.policy}`}>{compactPolicyLabel(result.policy)}</span>)}
+            </div>
+            {comparisonMetrics.map((metric) => (
+              <div className={styles.metricRow} role="row" key={metric.key}>
+                <div>
+                  <strong>{metric.label}</strong>
+                  <small>{metric.explanation}</small>
+                </div>
+                {comparisonResults.map((result) => (
+                  <span className={metricWinner(metric, result) ? styles.bestMetric : ""} key={`${metric.key}-${result.policy}`}>
+                    {metric.format(result.metrics[metric.key], result)}
+                    {metricWinner(metric, result) ? <small>best</small> : null}
+                  </span>
+                ))}
+              </div>
+            ))}
+          </div>
         </section>
 
         <div className={styles.policyCards}>
-          {payload.results.map((result) => {
+          {comparisonResults.map((result) => {
             const paperUrl = comparisonPaperUrls[result.policy];
             const label = payload.policyMetadata[result.policy]?.label ?? result.policy;
             return (
@@ -1311,45 +1356,6 @@ export function SimulatorClient({ data }: Props) {
             );
           })}
         </div>
-
-        <details className={styles.metricAudit}>
-          <summary>
-            <span>See all results</span>
-            <small>Food, waste, environmental impact, fairness, distance, and driver experience</small>
-          </summary>
-          <div className={styles.metricAuditBody}>
-            <p>
-              Each measure is shown separately so you can see what every approach gained or gave up.
-            </p>
-            <div className={styles.metricGroups}>
-              {metricGroups.map((group) => (
-                <section className={styles.metricGroup} key={group.title}>
-                  <div className={styles.metricGroupHeading}>
-                    <h3>{group.title}</h3>
-                    <p>{group.description}</p>
-                  </div>
-                  <div className={styles.metricTable} role="table" aria-label={`${group.title} policy comparison`}>
-                    <div className={styles.metricHeader} role="row">
-                      <span>Measure</span>
-                      {payload.results.map((result) => <span key={`header-${group.title}-${result.policy}`}>{payload.policyMetadata[result.policy]?.label ?? result.policy}</span>)}
-                    </div>
-                    {group.metrics.map((metric) => (
-                        <div className={styles.metricRow} role="row" key={metric.key}>
-                        <div><strong>{metric.label}</strong></div>
-                        {payload.results.map((result) => (
-                          <span className={metricWinner(metric, result) ? styles.bestMetric : ""} key={`${metric.key}-${result.policy}`}>
-                            {metric.format(result.metrics[metric.key], result)}
-                            {metricWinner(metric, result) ? <small>best</small> : null}
-                          </span>
-                        ))}
-                      </div>
-                    ))}
-                  </div>
-                </section>
-              ))}
-            </div>
-          </div>
-        </details>
 
         <div className={styles.methodologyNote}>
           <h3>About this comparison</h3>

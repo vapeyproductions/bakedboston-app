@@ -1,197 +1,169 @@
 # BakedBoston
 
-BakedBoston is a community logistics platform connecting bakery surplus,
-volunteer drivers, and nearby food pantries.
+**BakedBoston** is a full-stack food-rescue coordination platform that helps
+move surplus bakery food to nearby food pantries through practical volunteer
+delivery routes. It combines web and mobile workflows with an operations
+research service that weighs food recovery, pantry coverage, distribution
+equity, environmental impact, and volunteer convenience.
 
-The repository now contains two product surfaces:
+[Explore the platform](https://www.baked-boston.com) · [Try the simulator](https://www.baked-boston.com/simulator) · [Read the research paper](https://drive.google.com/file/d/1PWq5TEslgiLDK8kIR_Jxp0_W_wVE4uxC/view?usp=sharing) · [Optimizer repository](https://github.com/vapeyproductions/bakedboston-optimizer)
 
-- `app/`: the web application and administrator workspace deployed on Vercel
-- `mobile/`: the native Expo/React Native app for drivers, bakeries, and
-  pantries
+## Why BakedBoston
 
-The mobile app includes driver registration and identity verification, live
-route browsing and reservations, delivery progress, partner workspaces,
-notifications, and impact tracking.
+Food rescue is a coordination problem, not simply a distance-minimization
+problem. A worthwhile route must respect bakery and pantry hours, preserve a
+unique pickup for one driver, fit a volunteer's schedule and travel pattern,
+and account for whether the receiving pantry can ultimately distribute the
+food.
 
-## Live optimization
+BakedBoston makes those trade-offs visible and operational. It supports the
+people who make rescue possible—bakeries, pantries, volunteer drivers, and
+administrators—while providing a transparent basis for route recommendations
+and impact reporting.
 
-Production matching is delegated to the separate `bakedboston-optimizer`
-service. It builds a Gurobi mixed-integer model over active driver requests,
-confirmed bakery pickups, and eligible pantry windows. One normalized
-acceptance-adjusted expected-impact objective balances pantry coverage, raw and
-saved-food volume/evenness, opportunity priority, net direct CO₂e benefit, and
-driver fit. Each driver and bakery
-pickup can be assigned at most once, while open pantries may receive multiple
-deliveries.
+## Product surfaces
 
-For one driver, the public explanation writes the same objective compactly as
+| Surface | Purpose |
+| --- | --- |
+| **Public website** | Explains the project, displays a live one-driver route walkthrough, and links to research and methodology. |
+| **Routing simulator** | Replays reproducible synthetic scenarios and compares BakedBoston with bounded adaptations of published food-rescue and volunteer-routing approaches. |
+| **Mobile application** | Lets drivers browse and reserve routes, manage delivery progress, receive notifications, and submit operational updates. |
+| **Partner and administrator workspaces** | Support organization onboarding, availability, pickup readiness, delivery confirmations, reporting, and operational review. |
+| **Optimization service** | Builds and solves compatible driver–bakery–pantry assignments using Gurobi. |
 
-```text
-r★ = arg max { πᵣ · (ωᵀφᵣ) | r ∈ ℛ(d) }
+## Routing and impact model
+
+For each decision period, the optimizer creates a candidate route only when
+the driver, bakery, and pantry satisfy operational requirements such as
+availability windows, route duration, and geographic compatibility. It then
+solves compatible assignments jointly, preventing a bakery pickup or driver
+from being used more than once in the same batch.
+
+Routes are ranked by an acceptance-adjusted expected-impact objective. The
+objective balances:
+
+- food ultimately distributed to recipients;
+- service coverage and equitable distribution across pantries;
+- pantry opportunity priority;
+- net direct CO₂e benefit, including uncollected-food disposal, pantry residual
+  disposal, and transportation; and
+- volunteer practicality, including travel time, schedule fit, and spatial fit.
+
+The acceptance estimate is a transparent logistic model used as a soft
+criterion—not a hard relative cutoff—so a route with strong community benefit
+can still be selected when its expected participation is lower than another
+feasible option. The [research paper](https://drive.google.com/file/d/1PWq5TEslgiLDK8kIR_Jxp0_W_wVE4uxC/view?usp=sharing) documents the formulation,
+assumptions, simulation design, and limitations in detail.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Bakeries] --> W[Next.js web platform]
+  P[Pantries] --> W
+  D[Volunteer drivers] --> M[Expo / React Native app]
+  M --> W
+  W --> DB[(Neon PostgreSQL)]
+  W --> MAPS[Google Maps / Routes]
+  W --> BLOB[Vercel Blob]
+  W <--> O[Python + Gurobi optimizer]
+  O --> DB
+  O --> MAPS
 ```
 
-Here `ℛ(d)` is the hard-feasible route set, `πᵣ` is modeled completion
-likelihood, `ω = (10,10,10,10,10,10,20,20)ᵀ` is the policy-weight vector, and
-`φᵣ = (κᵣ, νᵣʳᵃʷ, εᵣʳᵃʷ, νᵣˢᵃᵛᵉᵈ, εᵣˢᵃᵛᵉᵈ, ρᵣ, γᵣ, χᵣ)ᵀ` contains pantry
-coverage, raw volume/evenness, saved volume/evenness, pantry priority, direct
-environmental benefit, and driver fit. This is a notation change only; the
-implemented objective, weights, and constraints are unchanged.
+The web platform stores operational state and exposes authenticated APIs. The
+optimizer receives only the minimum operational network data required to build
+routes, returns selected assignments and diagnostics, and never exposes its
+credentials to browsers or the mobile app.
 
-See [`docs/optimizer-integration.md`](docs/optimizer-integration.md) for the
-service contract, environment variables, licensing boundary, and production
-verification checklist.
+## Technology
 
-## Academic routing simulator
+- **Web:** Next.js 16, React 19, TypeScript, Tailwind CSS, Leaflet
+- **Mobile:** React Native, Expo, TypeScript, Expo Location, Notifications,
+  SecureStore, and Image Picker
+- **Data:** Neon serverless PostgreSQL, Drizzle ORM, Drizzle Kit
+- **Optimization:** Python, Gurobi, mixed-integer programming, rolling-horizon
+  re-optimization, and seeded simulation
+- **Infrastructure:** Vercel, Vercel Blob, Google Routes and Places APIs
+- **Integrations:** Resend, Svix webhook verification, and Stripe Identity
 
-The public [five-day simulator](https://www.baked-boston.com/simulator) replays
-a deterministic, synthetic experiment generated by the optimizer repository.
-Visitors can choose a day, open a decision time, switch among simultaneous
-drivers, and inspect every route recommended to that driver in score order.
-After the joint Gurobi solve resolves bakery conflicts, the selected route is
-always rank #1—the highest-scoring route in the conflict-free list shown to
-that driver.
+## Reliability and data protection
 
-The page documents the complete objective—including why modeled acceptance
-scales impact instead of imposing a 99%-of-best cutoff—and reports route food saved as bakery
-food × bakery usability × pantry distribution. It tracks bakery food not picked
-up and assigns all completed-route residual to the destination pantry's fixed
-landfill/pig-farm mix, because the full donation is delivered before sorting
-and distribution. Pantry allocations are unique, sum to 100%, and assign 0% to
-compost. Fixed institution inputs and
-environmental coefficients live with the optimizer source in
-[`docs/institutions.md`](https://github.com/vapeyproductions/bakedboston-optimizer/blob/main/docs/institutions.md)
-instead of being duplicated on the website. The comparison panels evaluate
-BakedBoston, Nair coverage-first, Xue–Zou Total-Curb, Horner stochastic-menu,
-and Rey equitable-allocation policies on the same seeded scenario. Nair first
-protects distinct pantry service; Rey first protects pickup service and then
-minimizes the maximum cumulative ultimately distributed-food gap across
-candidate pantries. Both are explicitly bounded adaptations rather than full
-replications of their source papers. The simulator does not create or change
-live organization records. The saved walkthrough uses illustrative seed 2033.
-Its comparison begins with a six-pillar Balanced Total Impact index covering
-completed service, food recovery, net environmental benefit, distribution
-equity, volunteer fit, and route efficiency. The index is a scenario-relative
-communication aid rather than an optimizer input; the detailed physical and
-fairness metrics remain available in an expandable audit section.
+- Role- and ownership-aware API access for drivers, partner organizations, and
+  administrators.
+- Passwords stored with scrypt-derived hashes; mobile session tokens are stored
+  through Expo SecureStore.
+- Delivery actions follow explicit state transitions and generate auditable
+  operational records.
+- Input validation and constrained upload types for user-provided data.
+- The optimizer's private network feed excludes account credentials, private
+  contacts, and unnecessary personal data.
 
-The homepage also provides a read-only one-driver trace over the current
-registered, active, address-validated partner network. Its reproducible
-synthetic request clock is selected to expose a useful mix of feasible and
-rejected bakery–pantry pairs without changing any institution schedule. A
-filter audit shows the first failed hard rule for each rejected pair before the
-surviving route columns are compared by acceptance-adjusted expected impact.
+See the [security and data integrity assessment](docs/BakedBoston%20Security%20and%20Data%20Integrity%20Assessment.docx) for the project-specific overview.
 
-## Native app
+## Repository layout
+
+```text
+app/        Next.js pages, API routes, and operational workflows
+mobile/     Expo / React Native application
+db/         Drizzle database client and schema
+drizzle/    Database migrations
+docs/       Architecture, operations, and integration documentation
+lib/        Shared application utilities
+scripts/    Explicit maintenance and migration scripts
+worker/     Supporting worker configuration
+```
+
+## Local development
+
+### Web application
+
+**Prerequisite:** Node.js `>=22.13.0`
+
+```bash
+npm install
+npm run dev
+```
+
+The web application runs at `http://localhost:3000` by default.
+
+Before exercising database-backed functionality, configure a private
+`DATABASE_URL` for a Neon PostgreSQL database. Production optimizer settings
+and the private API key are described in
+[`docs/optimizer-integration.md`](docs/optimizer-integration.md). Never commit
+credentials or environment files.
+
+### Mobile application
 
 ```bash
 cd mobile
 npm install
 npm run ios
-# or: npm run android
+# or
+npm run android
 ```
 
-Store-ready build profiles live in `mobile/eas.json`. Expo account and Apple or
-Google developer credentials are required before producing and submitting
-store binaries.
+Store distribution requires the relevant Expo account and Apple or Google
+developer credentials. Build profiles are defined in `mobile/eas.json`.
 
-See `docs/account-and-approval-model.md` for the role and approval design.
-
-## Web application
-
-A clean full-stack starter running on
-[vinext](https://github.com/cloudflare/vinext), with optional Cloudflare D1 and
-Drizzle support.
-
-## Prerequisites
-
-- Node.js `>=22.13.0`
-
-## Quick Start
+## Quality checks
 
 ```bash
-npm install
-npm run dev
+npm run lint
 npm run build
+npm run db:generate
+npm run db:migrate
 ```
 
-This starter does not use `wrangler.jsonc`.
+The routing simulator uses fixed seeds so scenarios and comparison conditions
+can be reproduced. Institution assumptions and disposal allocations used by
+the simulator are documented in the
+[optimizer repository](https://github.com/vapeyproductions/bakedboston-optimizer/blob/main/docs/institutions.md).
 
-## Included Shape
+## Additional documentation
 
-- edit site code under `app/`
-- `.openai/hosting.json` declares optional Sites D1 and R2 bindings
-- `vite.config.ts` simulates declared bindings for local development
-- `db/schema.ts` starts intentionally empty
-- `examples/d1/` contains an optional D1 example surface
-- `drizzle.config.ts` supports local migration generation when needed
-
-## Workspace Auth Headers
-
-OpenAI workspace sites can read the current user's email from
-`oai-authenticated-user-email`.
-
-SIWC-authenticated workspace sites may also receive
-`oai-authenticated-user-full-name` when the user's SIWC profile has a non-empty
-`name` claim. The full-name value is percent-encoded UTF-8 and is accompanied by
-`oai-authenticated-user-full-name-encoding: percent-encoded-utf-8`.
-
-Treat the full name as optional and fall back to email when it is absent:
-
-```tsx
-import { headers } from "next/headers";
-
-export default async function Home() {
-  const requestHeaders = await headers();
-  const email = requestHeaders.get("oai-authenticated-user-email");
-  const encodedFullName = requestHeaders.get("oai-authenticated-user-full-name");
-  const fullName =
-    encodedFullName &&
-    requestHeaders.get("oai-authenticated-user-full-name-encoding") ===
-      "percent-encoded-utf-8"
-      ? decodeURIComponent(encodedFullName)
-      : null;
-
-  const displayName = fullName ?? email;
-  // ...
-}
-```
-
-## Optional Dispatch-Owned ChatGPT Sign-In
-
-Import the ready-to-use helpers from `app/chatgpt-auth.ts` when the site needs
-optional or required ChatGPT sign-in:
-
-- Use `getChatGPTUser()` for optional signed-in UI.
-- Use `requireChatGPTUser(returnTo)` for server-rendered pages that should send
-  anonymous visitors through Sign in with ChatGPT.
-- Use `chatGPTSignInPath(returnTo)` and `chatGPTSignOutPath(returnTo)` for
-  browser links or actions.
-- Pass a same-origin relative `returnTo` path for the destination after sign-in
-  or sign-out. The helper validates and safely encodes it.
-- Mark protected pages with `export const dynamic = "force-dynamic"` because
-  they depend on per-request identity headers.
-
-Dispatch owns `/signin-with-chatgpt`, `/signout-with-chatgpt`, `/callback`, the
-OAuth cookies, and identity header injection. Do not implement app routes for
-those reserved paths. Routes that do not import and call the helper remain
-anonymous-compatible.
-
-SIWC establishes identity only; it does not prove workspace membership. Use the
-Sites hosting platform's access policy controls for workspace-wide restrictions,
-or enforce explicit server-side membership or allowlist checks.
-
-Use SIWC for account pages, user-specific dashboards, saved records, and write
-actions tied to the current ChatGPT user. Leave public content anonymous.
-
-## Useful Commands
-
-- `npm run dev`: start local development
-- `npm run build`: verify the vinext build output
-- `npm test`: build the starter and verify its rendered loading skeleton
-- `npm run db:generate`: generate Drizzle migrations after schema changes
-- `npm run db:bootstrap`: run the legacy database bootstrap explicitly when database access is available; production builds do not mutate the database
-
-## Learn More
-
-- [vinext Documentation](https://github.com/cloudflare/vinext)
-- [Drizzle D1 Guide](https://orm.drizzle.team/docs/get-started/d1-new)
+- [Optimization-service integration](docs/optimizer-integration.md)
+- [Account and approval model](docs/account-and-approval-model.md)
+- [Notification and matching flow](docs/notification-and-matching.md)
+- [Problem statement and solution overview](docs/BakedBoston%20Problem%20Statement%20and%20Solution%20Overview.docx)
+- [BakedBoston research paper](https://drive.google.com/file/d/1PWq5TEslgiLDK8kIR_Jxp0_W_wVE4uxC/view?usp=sharing)

@@ -511,7 +511,13 @@ export default function Home() {
           </div>
           <div className="modelResearch">
             <span className="kicker light">RESEARCH FOUNDATION</span>
-            <p>BakedBoston draws on food-rescue, volunteer-routing, equity, and environmental research. Read the source studies for their methods and findings; the full BakedBoston technical paper will be linked here when it is complete.</p>
+            <p>
+              BakedBoston draws on food-rescue, volunteer-routing, equity, and environmental research. Read the source studies for their methods and findings, or{" "}
+              <a className="modelPaperLink" href="https://drive.google.com/file/d/1PWq5TEslgiLDK8kIR_Jxp0_W_wVE4uxC/view?usp=sharing" target="_blank" rel="noreferrer">
+                read the finished BakedBoston research paper ↗
+              </a>
+              .
+            </p>
             <div className="modelResearchGrid">
               <a href="https://doi.org/10.1016/j.seps.2017.06.003" target="_blank" rel="noreferrer"><strong>Food-rescue scheduling ↗</strong><span>How donors, agencies, and delivery timing can be coordinated.</span></a>
               <a href="https://doi.org/10.1016/j.tre.2018.02.001" target="_blank" rel="noreferrer"><strong>Equity in food rescue ↗</strong><span>Why fair service across agencies matters alongside efficiency.</span></a>
