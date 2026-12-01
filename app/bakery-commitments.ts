@@ -1,6 +1,7 @@
 import { and, asc, eq, gt, inArray, lte } from "drizzle-orm";
 import { getDb } from "../db";
 import { bakeries, bakeryPickupOccurrences, scheduleExceptions } from "../db/schema";
+import { isDemoInstitution } from "./demo-mode";
 import { replaceOperationalNotification } from "./operational-notifications";
 
 export function firstCommitmentReminder(bakery: typeof bakeries.$inferSelect, serviceDate: string, pickupStartsAt: Date) {
@@ -82,6 +83,17 @@ export async function processBakeryCommitmentReminders() {
   }
 }
 
+/**
+ * Seed a scheduled pickup from a demo bakery's published recurring hours.
+ * The record remains only a projection until its service date, at which point
+ * the demo automation marks it confirmed. Real bakery records never use this
+ * path and still require their normal day-of confirmation.
+ */
+export async function materializeDemoPickupOccurrences(serviceDate: string, now = new Date()) {
+  if (serviceDate < easternDate(now)) return;
+  await materializePickupOccurrencesForDate(serviceDate, now, true);
+}
+
 function pickupWindowLabel(startsAt: Date, endsAt: Date) {
   const format = (value: Date) => value.toLocaleTimeString("en-US", {
     timeZone: "America/New_York",
@@ -102,11 +114,13 @@ function nextThresholdBelow(minutesUntilPickup: number) {
 }
 
 async function materializeTodayPickupOccurrences(now: Date) {
+  await materializePickupOccurrencesForDate(easternDate(now), now, false);
+}
+
+async function materializePickupOccurrencesForDate(serviceDate: string, now: Date, demoOnly: boolean) {
   const db = getDb();
-  const serviceDate = easternDate(now);
-  const day = new Intl.DateTimeFormat("en-US", {
-    timeZone: "America/New_York", weekday: "short",
-  }).format(now);
+  const day = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][new Date(`${serviceDate}T12:00:00Z`).getUTCDay()];
+  const serviceIsToday = serviceDate === easternDate(now);
   const [bakeryRows, exceptions] = await Promise.all([
     db.select().from(bakeries).where(eq(bakeries.active, true)),
     db.select().from(scheduleExceptions).where(and(
@@ -116,6 +130,8 @@ async function materializeTodayPickupOccurrences(now: Date) {
   ]);
   const cancelled = new Set(exceptions.map((exception) => exception.organizationId));
   for (const bakery of bakeryRows) {
+    const demo = isDemoInstitution(bakery);
+    if (demoOnly && !demo) continue;
     if (cancelled.has(bakery.id)) continue;
     try {
       const ready = JSON.parse(bakery.readyTime) as Record<string, string>;
@@ -124,13 +140,41 @@ async function materializeTodayPickupOccurrences(now: Date) {
       const pickupWindowStartsAt = easternDateTime(serviceDate, ready[day]);
       const pickupDeadline = easternDateTime(serviceDate, deadlines[day]);
       if (pickupDeadline <= now) continue;
-      await db.insert(bakeryPickupOccurrences).values({
+      const autoConfirm = demo && serviceIsToday;
+      const [created] = await db.insert(bakeryPickupOccurrences).values({
         bakeryId: bakery.id,
         serviceDate,
         pickupWindowStartsAt,
         pickupDeadline,
-        commitmentReminderDueAt: firstCommitmentReminder(bakery, serviceDate, pickupWindowStartsAt),
-      }).onConflictDoNothing();
+        ...(demo
+          ? { status: autoConfirm ? "confirmed" as const : "scheduled" as const, confirmedAt: autoConfirm ? now : null }
+          : { commitmentReminderDueAt: firstCommitmentReminder(bakery, serviceDate, pickupWindowStartsAt) }),
+      }).onConflictDoNothing().returning({ id: bakeryPickupOccurrences.id });
+      let automaticConfirmationCreated = Boolean(created && autoConfirm);
+      if (autoConfirm) {
+        const [confirmed] = await db.update(bakeryPickupOccurrences).set({
+          status: "confirmed",
+          confirmedAt: now,
+          updatedAt: now,
+        }).where(and(
+          eq(bakeryPickupOccurrences.bakeryId, bakery.id),
+          eq(bakeryPickupOccurrences.pickupWindowStartsAt, pickupWindowStartsAt),
+          inArray(bakeryPickupOccurrences.status, ["scheduled", "awaiting_confirmation", "decision_deferred"]),
+        )).returning({ id: bakeryPickupOccurrences.id });
+        automaticConfirmationCreated ||= Boolean(confirmed);
+      }
+      if (automaticConfirmationCreated) {
+        await replaceOperationalNotification({
+          recipientType: "bakery",
+          recipientId: bakery.id,
+          eventType: "demo_pickup_auto_confirmed",
+          threadKey: `pickup:${created?.id ?? `${bakery.id}:${serviceDate}`}`,
+          title: "Demo pickup automatically confirmed",
+          body: "BakedBoston confirmed this demo pickup from its saved schedule for today.",
+          actionRequired: false,
+          actionKey: "",
+        });
+      }
     } catch {
       continue;
     }

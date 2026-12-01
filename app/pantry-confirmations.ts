@@ -1,6 +1,7 @@
 import { and, desc, eq } from "drizzle-orm";
 import { getDb } from "../db";
 import { availabilityWindows, inAppNotifications, pantries, partnerAccounts } from "../db/schema";
+import { isDemoInstitution } from "./demo-mode";
 import { pantryWindowAt } from "./pickup-matching";
 import { replaceOperationalNotification } from "./operational-notifications";
 
@@ -31,6 +32,24 @@ export async function processPantryOpeningConfirmations() {
       eq(inAppNotifications.actionKey, actionKey),
     )).orderBy(desc(inAppNotifications.createdAt)).limit(1);
     if (latest?.acknowledgedAt) continue;
+    if (isDemoInstitution(pantry)) {
+      const notification = await replaceOperationalNotification({
+        recipientType: "pantry",
+        recipientId: pantry.id,
+        eventType: "demo_pantry_auto_confirmed",
+        threadKey: actionKey,
+        title: "Demo pantry automatically confirmed",
+        body: "BakedBoston confirmed this demo receiving window from its saved schedule for today.",
+        actionRequired: false,
+        actionKey,
+      });
+      await db.update(inAppNotifications).set({
+        readAt: now,
+        acknowledgedAt: now,
+        actionRequired: false,
+      }).where(eq(inAppNotifications.id, notification.id));
+      continue;
+    }
     // The cron runs frequently; the same unconfirmed window is reminded hourly.
     if (latest && now.getTime() - latest.createdAt.getTime() < 60 * 60_000) continue;
     await replaceOperationalNotification({

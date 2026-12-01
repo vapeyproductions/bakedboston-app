@@ -2,6 +2,7 @@ import { timingSafeEqual } from "crypto";
 import { and, eq, isNotNull } from "drizzle-orm";
 import { getDb } from "../../../../db";
 import { availabilityPauses, availabilityWindows, bakeries, bakeryPickupOccurrences, driverAccounts, driverRideRequests, inAppNotifications, pantries, partnerAccounts, rescueRoutes, routeOffers, scheduleExceptions } from "../../../../db/schema";
+import { isDemoInstitution } from "../../../demo-mode";
 import { fixedPantryWasteAllocations } from "../../../../lib/academicEnvironment";
 
 function authorized(request: Request) {
@@ -48,8 +49,12 @@ export async function GET(request: Request) {
   ]);
   const registeredBakeries = new Set(accounts.filter((account) => account.organizationType === "bakery").map((account) => account.organizationId));
   const registeredPantries = new Set(accounts.filter((account) => account.organizationType === "pantry").map((account) => account.organizationId));
-  const operationalBakeries = bakeryRows.filter((bakery) => registeredBakeries.has(bakery.id));
-  const operationalPantries = pantryRows.filter((pantry) => registeredPantries.has(pantry.id));
+  // The synthetic network is intentionally operable without creating login
+  // credentials for every record. Production institutions still require an
+  // active partner account before they are sent to the optimizer.
+  const operationalBakeries = bakeryRows.filter((bakery) => registeredBakeries.has(bakery.id) || isDemoInstitution(bakery));
+  const operationalPantries = pantryRows.filter((pantry) => registeredPantries.has(pantry.id) || isDemoInstitution(pantry));
+  const demoBakeryIds = new Set(operationalBakeries.filter(isDemoInstitution).map((bakery) => bakery.id));
   const pantryWasteAllocations = fixedPantryWasteAllocations(operationalPantries.map((pantry) => pantry.id));
   const operationalWindows = windows.filter((window) => window.organizationType === "bakery" ? registeredBakeries.has(window.organizationId) : registeredPantries.has(window.organizationId));
   const operationalPauses = pauses.filter((pause) => pause.organizationType === "bakery" ? registeredBakeries.has(pause.organizationId) : registeredPantries.has(pause.organizationId));
@@ -66,6 +71,7 @@ export async function GET(request: Request) {
       googlePlaceId: bakery.googlePlaceId,
       addressValidationStatus: bakery.addressValidationStatus,
       optimizationEligible: bakery.addressValidationStatus === "validated",
+      demoMode: isDemoInstitution(bakery),
       latitude: bakery.latitude,
       longitude: bakery.longitude,
       recurringDays: bakery.recurringDays,
@@ -82,6 +88,7 @@ export async function GET(request: Request) {
       googlePlaceId: pantry.googlePlaceId,
       addressValidationStatus: pantry.addressValidationStatus,
       optimizationEligible: pantry.addressValidationStatus === "validated",
+      demoMode: isDemoInstitution(pantry),
       latitude: pantry.latitude,
       longitude: pantry.longitude,
       recurringDays: pantry.recurringDays,
@@ -104,7 +111,8 @@ export async function GET(request: Request) {
       createdAt: route.createdAt,
     })),
     pickupOccurrences: pickupOccurrences.filter((pickup) =>
-      registeredBakeries.has(pickup.bakeryId) && pickup.status === "confirmed"
+      (registeredBakeries.has(pickup.bakeryId) || demoBakeryIds.has(pickup.bakeryId))
+      && (pickup.status === "confirmed" || (demoBakeryIds.has(pickup.bakeryId) && pickup.status === "scheduled"))
     ),
     rideRequests: rideRequests.filter((request) => ["active", "paused"].includes(request.status)),
     routeOffers: offers,

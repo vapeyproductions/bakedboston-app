@@ -9,6 +9,8 @@ import {
   partnerAccounts,
   routeOffers,
 } from "../db/schema";
+import { materializeDemoPickupOccurrences } from "./bakery-commitments";
+import { isDemoInstitution } from "./demo-mode";
 import { requestNetworkAssignments, type OptimizedAssignment } from "./optimizer-service";
 
 type PickupOccurrence = typeof bakeryPickupOccurrences.$inferSelect;
@@ -18,6 +20,10 @@ const localDevelopmentFallbackEnabled = () =>
   && process.env.ALLOW_NON_GUROBI_DEVELOPMENT_FALLBACK === "true";
 
 export async function matchNetworkForServiceDate(serviceDate: string) {
+  // Demo partners can be booked against their published future schedules. The
+  // occurrence is automatically confirmed on its service date; real partners
+  // still need to confirm before becoming eligible for assignment.
+  await materializeDemoPickupOccurrences(serviceDate);
   const optimized = await requestNetworkAssignments({ serviceDate });
   if (optimized) return materializeOptimizedAssignments(optimized.assignments);
   return { matchedRequests: 0, offered: false, solver: "unavailable" as const };
@@ -220,6 +226,7 @@ export function confirmedPantryServiceModeAt(
   const window = pantryWindowAt(pantry, arrival, oneTimeWindows);
   if (!window) return null;
   if (window.serviceMode === "unattended") return window.serviceMode;
+  if (isDemoInstitution(pantry)) return window.serviceMode;
   return confirmations.some((notification) =>
     notification.recipientId === pantry.id
     && notification.actionKey === `pantry-open:${pantry.id}:${window.key}`

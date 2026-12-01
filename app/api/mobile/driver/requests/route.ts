@@ -16,6 +16,7 @@ import {
   rescueRoutes,
   routeOffers,
 } from "../../../../../db/schema";
+import { isDemoInstitution } from "../../../../demo-mode";
 import { confirmedPantryServiceModeAt, matchNetworkForServiceDate, pantryAcceptsAt } from "../../../../pickup-matching";
 import { processDepartureNotifications } from "../../../../departure-notifications";
 import { replaceOperationalNotification } from "../../../../operational-notifications";
@@ -493,7 +494,7 @@ async function cancelRoute(driver: typeof driverAccounts.$inferSelect, offerId: 
   if (!cancelled) return Response.json({ error: "The route changed on another device. Refresh and try again." }, { status: 409 });
 
   await db.update(bakeryPickupOccurrences).set({
-    status: "confirmed",
+    status: isDemoInstitution(bakery) && pickup.pickupWindowStartsAt > now ? "scheduled" : "confirmed",
     updatedAt: now,
   }).where(and(
     eq(bakeryPickupOccurrences.id, pickup.id),
@@ -746,20 +747,24 @@ async function acceptOffer(driver: typeof driverAccounts.$inferSelect, offerId: 
     eq(routeOffers.status, "offered"),
   )).limit(1);
   if (!offer || !offer.expiresAt || offer.expiresAt <= new Date()) return Response.json({ error: "This route offer is no longer available." }, { status: 409 });
+  const [scheduledPickup] = await db.select().from(bakeryPickupOccurrences)
+    .where(eq(bakeryPickupOccurrences.id, offer.pickupOccurrenceId)).limit(1);
+  if (!scheduledPickup) return Response.json({ error: "Pickup occurrence not found." }, { status: 409 });
+  const [bakery] = await db.select().from(bakeries).where(eq(bakeries.id, scheduledPickup.bakeryId)).limit(1);
+  if (!bakery) return Response.json({ error: "Bakery is unavailable." }, { status: 409 });
   const [pickup] = await db.update(bakeryPickupOccurrences).set({
     status: "reserved",
     updatedAt: new Date(),
   }).where(and(
     eq(bakeryPickupOccurrences.id, offer.pickupOccurrenceId),
-    eq(bakeryPickupOccurrences.status, "confirmed"),
+    isDemoInstitution(bakery)
+      ? inArray(bakeryPickupOccurrences.status, ["confirmed", "scheduled"])
+      : eq(bakeryPickupOccurrences.status, "confirmed"),
   )).returning();
   if (!pickup) return Response.json({ error: "Another driver has already reserved this pickup." }, { status: 409 });
 
-  const [[bakery], [pantry]] = await Promise.all([
-    db.select().from(bakeries).where(eq(bakeries.id, pickup.bakeryId)).limit(1),
-    db.select().from(pantries).where(eq(pantries.id, offer.pantryId)).limit(1),
-  ]);
-  if (!bakery || !pantry) return Response.json({ error: "Route organizations are unavailable." }, { status: 409 });
+  const [pantry] = await db.select().from(pantries).where(eq(pantries.id, offer.pantryId)).limit(1);
+  if (!pantry) return Response.json({ error: "Pantry is unavailable." }, { status: 409 });
   await db.update(routeOffers).set({ status: "withdrawn", respondedAt: new Date() }).where(and(
     eq(routeOffers.pickupOccurrenceId, pickup.id),
     ne(routeOffers.id, offer.id),
