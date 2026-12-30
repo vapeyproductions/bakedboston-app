@@ -132,11 +132,6 @@ export default function Home() {
         </div>
       </section>
 
-      <footer>
-        <div className="brand"><span className="brandMark">B</span><span>BakedBoston</span></div>
-        <p>Built for neighbors. Optimized for impact.</p>
-        <span>ORION GLOBAL HACKATHON 2026</span>
-      </footer>
     </main>
   );
 }
