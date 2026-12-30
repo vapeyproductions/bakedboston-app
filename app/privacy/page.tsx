@@ -1,9 +1,10 @@
 import Link from "next/link";
+import BrandMark from "../BrandMark";
 import "../legal.css";
 
 export default function PrivacyPage() {
   return <div className="legalPage"><main>
-    <Link className="legalBrand" href="/"><span>B</span>BakedBoston</Link>
+    <Link className="legalBrand" href="/"><BrandMark />BakedBoston</Link>
     <h1>Privacy Policy</h1><p className="legalUpdated">Effective July 28, 2026</p>
     <p>BakedBoston coordinates volunteer delivery of surplus baked goods from participating bakeries to participating food pantries. This policy explains how we handle information collected through our website, partner portals, administrator portal, and mobile application.</p>
     <h2>Information we collect</h2>

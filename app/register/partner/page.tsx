@@ -1,6 +1,7 @@
 import { createHash } from "crypto";
 import { and, eq, gt, isNull } from "drizzle-orm";
 import Link from "next/link";
+import BrandMark from "../../BrandMark";
 import { getDb } from "../../../db";
 import { bakeries, pantries, partnerInvitations } from "../../../db/schema";
 import "../../partner.css";
@@ -20,7 +21,7 @@ export default async function PartnerRegistration({ searchParams }: {
   )).limit(1) : [];
 
   if (!invitation) return <main className="registrationPage"><section className="expiredInvite">
-    <Link className="partnerBrand" href="/"><span>B</span><strong>BakedBoston</strong></Link>
+    <Link className="partnerBrand" href="/"><BrandMark /><strong>BakedBoston</strong></Link>
     <p className="portalKicker">INVALID OR EXPIRED INVITATION</p>
     <h1>This link is no longer active.</h1>
     <p>Ask your BakedBoston contact to send a new account invitation.</p>
@@ -32,7 +33,7 @@ export default async function PartnerRegistration({ searchParams }: {
   if (!organization) return null;
 
   return <main className="registrationPage">
-    <nav className="partnerNav"><Link className="partnerBrand" href="/"><span>B</span><strong>BakedBoston</strong></Link></nav>
+    <nav className="partnerNav"><Link className="partnerBrand" href="/"><BrandMark /><strong>BakedBoston</strong></Link></nav>
     <section className="registrationLayout">
       <div><p className="portalKicker">ACCOUNT INVITATION</p><h1>Connect to<br /><em>{organization.name}.</em></h1><p>{organization.address}</p></div>
       <form className="partnerLoginCard" action="/api/partner/register" method="post">

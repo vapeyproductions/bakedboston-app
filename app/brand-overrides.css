@@ -1,0 +1,22 @@
+img.classicBrandMark {
+  display: inline-block !important;
+  width: 48px !important;
+  height: 48px !important;
+  flex: 0 0 auto !important;
+  object-fit: contain !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  vertical-align: middle;
+}
+
+.legalBrand img.classicBrandMark,
+.adminBrand img.classicBrandMark {
+  width: 42px !important;
+  height: 42px !important;
+}
+
+.loginBrand img.classicBrandMark {
+  width: 44px !important;
+  height: 44px !important;
+}

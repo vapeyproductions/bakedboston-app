@@ -1,5 +1,6 @@
 import "../partner.css";
 import Link from "next/link";
+import BrandMark from "../BrandMark";
 
 export default async function PartnerPortal({ searchParams }: {
   searchParams: Promise<{ kind?: string; error?: string }>;
@@ -8,7 +9,7 @@ export default async function PartnerPortal({ searchParams }: {
   const selected = query.kind === "bakery" || query.kind === "pantry" ? query.kind : null;
   if (selected) return <main className="portalPage loginPortal">
     <nav className="partnerNav">
-      <Link className="partnerBrand" href="/"><span className="brandMark">B</span><strong className="brandWordmark">BakedBoston</strong></Link>
+      <Link className="partnerBrand" href="/"><BrandMark /><strong className="brandWordmark">BakedBoston</strong></Link>
     </nav>
     <section className="partnerLoginLayout">
       <div className="partnerLoginIntro">
@@ -33,7 +34,7 @@ export default async function PartnerPortal({ searchParams }: {
 
   return <main className="portalPage">
     <nav className="partnerNav">
-      <Link className="partnerBrand" href="/"><span className="brandMark">B</span><strong className="brandWordmark">BakedBoston</strong></Link>
+      <Link className="partnerBrand" href="/"><BrandMark /><strong className="brandWordmark">BakedBoston</strong></Link>
     </nav>
     <section className="portalHero">
       <p className="portalKicker">PARTNER PORTAL</p>

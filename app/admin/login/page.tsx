@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
+import BrandMark from "../../BrandMark";
 import { isAdministrator } from "../../admin-auth";
 import "./login.css";
 
@@ -11,7 +12,7 @@ export default async function AdminLogin({ searchParams }: { searchParams: Promi
 
   return <main className="loginPage">
     <section className="loginCard">
-      <Link href="/" className="loginBrand"><span>B</span><strong>BakedBoston</strong></Link>
+      <Link href="/" className="loginBrand"><BrandMark /><strong>BakedBoston</strong></Link>
       <p className="loginKicker">ADMINISTRATOR ACCESS</p>
       <h1>Welcome back.</h1>
       <p>Sign in to manage partner organizations and monitor rescue routes.</p>

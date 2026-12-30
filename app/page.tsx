@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import BrandMark from "./BrandMark";
 
 const APP_STORE_URL = "https://apps.apple.com/us/app/bakedboston/id6795673575";
 const APP_STORE_QR_URL = `https://api.qrserver.com/v1/create-qr-code/?size=320x320&data=${encodeURIComponent(APP_STORE_URL)}`;
@@ -35,7 +36,7 @@ export default function Home() {
     <main>
       <nav className="nav">
         <a className="brand" href="#top" aria-label="BakedBoston home">
-          <span className="brandMark">B</span>
+          <BrandMark />
           <span>BakedBoston</span>
         </a>
         <div className="navLinks">

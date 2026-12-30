@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import BrandMark from "../BrandMark";
 import "../availability-calendar.css";
 import "../profile-layout.css";
 import "../partner-notifications.css";
@@ -227,7 +228,7 @@ export default function PartnerWorkspace({ kind, organization, account, contacts
 
   return <main className={`partnerWorkspace ${kind}`}>
     <aside className="partnerSidebar">
-      <Link className="partnerBrand sideBrand" href="/"><span className="brandMark">B</span><strong className="brandWordmark">BakedBoston</strong></Link>
+      <Link className="partnerBrand sideBrand" href="/"><BrandMark /><strong className="brandWordmark">BakedBoston</strong></Link>
       <div className="organizationBadge">
         <span>{bakery ? "🥖" : "🥫"}</span>
         <div><small>{bakery ? "BAKERY" : "PANTRY"} WORKSPACE</small><strong>{organization.name}</strong></div>

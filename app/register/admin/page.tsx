@@ -1,6 +1,7 @@
 import { createHash } from "crypto";
 import { and, eq, gt, isNull } from "drizzle-orm";
 import Link from "next/link";
+import BrandMark from "../../BrandMark";
 import { getDb } from "../../../db";
 import { adminInvitations } from "../../../db/schema";
 import "../../partner.css";
@@ -17,11 +18,11 @@ export default async function AdminRegistration({ searchParams }: {
     gt(adminInvitations.expiresAt, new Date()),
   )).limit(1) : [];
   if (!invitation) return <main className="registrationPage"><section className="expiredInvite">
-    <Link className="partnerBrand" href="/"><span>B</span><strong>BakedBoston</strong></Link>
+    <Link className="partnerBrand" href="/"><BrandMark /><strong>BakedBoston</strong></Link>
     <p className="portalKicker">INVALID OR EXPIRED INVITATION</p><h1>This admin invitation is no longer active.</h1>
   </section></main>;
 
-  return <main className="registrationPage"><nav className="partnerNav"><Link className="partnerBrand" href="/"><span>B</span><strong>BakedBoston</strong></Link></nav>
+  return <main className="registrationPage"><nav className="partnerNav"><Link className="partnerBrand" href="/"><BrandMark /><strong>BakedBoston</strong></Link></nav>
     <section className="registrationLayout"><div><p className="portalKicker">ADMINISTRATOR INVITATION</p><h1>Help manage<br /><em>BakedBoston.</em></h1><p>Administrator activity is recorded in the private change log.</p></div>
       <form className="partnerLoginCard" action="/api/admin/register" method="post"><input type="hidden" name="token" value={token} />
         <small>CREATE ADMIN ACCOUNT</small><h2>Set up your profile</h2>

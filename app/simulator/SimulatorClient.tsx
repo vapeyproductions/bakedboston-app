@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import BrandMark from "../BrandMark";
 
 import styles from "./simulator.module.css";
 
@@ -640,7 +641,7 @@ export function SimulatorClient({ data }: Props) {
       <header className={styles.header}>
         <div className={styles.headerIdentity}>
           <Link className={styles.brand} href="/" aria-label="BakedBoston home">
-            <span className={styles.logo}>B</span>
+            <BrandMark />
             <span>BakedBoston</span>
           </Link>
           <Link className={styles.returnHome} href="/">

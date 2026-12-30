@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import BrandMark from "../BrandMark";
 import { AdminMap, milesBetween } from "./AdminMap";
 import "./admin.css";
 import "./pantry-photos.css";
@@ -313,7 +314,7 @@ export default function AdminDashboard({ user }: { user: { name: string; email: 
   return (
     <main className="adminShell">
       <aside className="adminSidebar">
-        <Link className="adminBrand" href="/"><span>B</span><strong>BakedBoston</strong></Link>
+        <Link className="adminBrand" href="/"><BrandMark /><strong>BakedBoston</strong></Link>
         <p className="workspaceLabel">ADMIN WORKSPACE</p>
         <nav>
           {(["overview", "bakeries", "pantries", "accounts", "drivers", "address verification", "map", "routes", "inbox", "reports & support", "change log", "settings"] as const).map((item) => (

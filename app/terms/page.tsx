@@ -1,9 +1,10 @@
 import Link from "next/link";
+import BrandMark from "../BrandMark";
 import "../legal.css";
 
 export default function TermsPage() {
   return <div className="legalPage"><main>
-    <Link className="legalBrand" href="/"><span>B</span>BakedBoston</Link>
+    <Link className="legalBrand" href="/"><BrandMark />BakedBoston</Link>
     <h1>Terms of Use</h1><p className="legalUpdated">Effective July 28, 2026</p>
     <p>By creating an account or using BakedBoston, you agree to use the service responsibly and provide accurate information.</p>
     <h2>Volunteer drivers</h2><p>Drivers must be at least 18 years old, legally permitted and safely able to operate the vehicle they use, follow applicable traffic laws, and accurately confirm delivery activity. Drivers must follow the access, food-handling, and safety instructions shown for each route.</p>
