@@ -39,8 +39,6 @@ export default function Home() {
           <span>BakedBoston</span>
         </a>
         <div className="navLinks">
-          <a href="#how">How it works</a>
-          <a href="#impact">Impact</a>
           <a className="navOutline" href="/simulator">Simulator</a>
           <a className="navOutline" href="/partners">Partner portal</a>
         </div>
