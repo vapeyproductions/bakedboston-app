@@ -278,6 +278,75 @@ body :is(.mapCard, .mapGrid, .demoMapCanvas, .demoRoutesSvg,
   letter-spacing: normal !important;
 }
 
+body .navLinks a.navOutline {
+  display: inline-block !important;
+  margin: 3px 10px 3px 0 !important;
+  padding: 3px 9px !important;
+  border: 2px outset #999999 !important;
+  background: #eeeeee !important;
+  color: #111111 !important;
+  font: 13px Arial, sans-serif !important;
+  text-decoration: none !important;
+}
+
+body .navLinks a.navOutline:active {
+  border-style: inset !important;
+  background: #dddddd !important;
+}
+
+body .problemStats {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+}
+
+body .problemStats > .problemStat {
+  display: block !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+}
+
+body .steps {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 0 !important;
+  margin: 18px 0 !important;
+  border: 1px solid #999999 !important;
+  background: #f2f2f2 !important;
+}
+
+body .steps > div {
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 12px !important;
+  border-top: 0 !important;
+  border-right: 1px solid #999999 !important;
+}
+
+body .steps > div:last-child {
+  border-right: 0 !important;
+}
+
+@media (max-width: 700px) {
+  body .problemStats,
+  body .steps {
+    display: block !important;
+  }
+
+  body .problemStats > .problemStat {
+    margin: 8px 0 !important;
+  }
+
+  body .steps > div {
+    border-right: 0 !important;
+    border-bottom: 1px solid #999999 !important;
+  }
+
+  body .steps > div:last-child {
+    border-bottom: 0 !important;
+  }
+}
+
 @media (max-width: 700px) {
   body :is(.roadmapSteps, .demoRouteScoreGrid, .demoFilterAuditGrid,
     .demoObjectiveBreakdown, .modelResearchGrid, .profilePanel fieldset,

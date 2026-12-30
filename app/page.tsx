@@ -347,7 +347,6 @@ export default function Home() {
   const [demoData, setDemoData] = useState<DemoDataset>(fallbackDemoData);
   const [demoStatus, setDemoStatus] = useState<"loading" | "ready" | "unavailable">("loading");
   const scrollToModel = () => document.getElementById("model")?.scrollIntoView({ behavior: "smooth", block: "start" });
-  const scrollToDemo = () => document.getElementById("live-demo")?.scrollIntoView({ behavior: "smooth", block: "start" });
   const activeDemoStep = demoSteps[demoStepIndex];
   const chosenRouteId = demoData.highlightedRouteId ?? demoData.candidates[0]?.id ?? null;
   const activeNodeIds = demoData.nodes.map((node) => node.id);
@@ -392,10 +391,10 @@ export default function Home() {
         <div className="navLinks">
           <a href="#how">How it works</a>
           <a href="#impact">Impact</a>
-          <button type="button" onClick={scrollToModel}>The model</button>
-          <button type="button" onClick={scrollToDemo}>Live demo</button>
-          <a href="/simulator">Simulator</a>
-          <a href="/partners">Partner portal</a>
+          <a href="#model">The model</a>
+          <a href="#live-demo">Live demo</a>
+          <a className="navOutline" href="/simulator">Simulator</a>
+          <a className="navOutline" href="/partners">Partner portal</a>
         </div>
       </nav>
 
@@ -407,10 +406,6 @@ export default function Home() {
           <div className="heroActions">
             <button className="primary" onClick={() => document.getElementById("routes")?.scrollIntoView({ behavior: "smooth" })}>Volunteer to drive <span>↗</span></button>
             <button className="textButton" onClick={scrollToModel}>See how routing works <span>↓</span></button>
-          </div>
-          <div className="trustRow">
-            <div className="avatars"><span>JM</span><span>AK</span><span>SR</span><span>+42</span></div>
-            <p><strong>{network.drivers} neighbors</strong><br />ready to drive this week</p>
           </div>
         </div>
 
@@ -439,12 +434,6 @@ export default function Home() {
             <div className="summaryImpact"><strong>{network.pantries}</strong><small>registered pantries</small></div>
           </div>
         </div>
-      </section>
-
-      <section className="impactBar" id="impact">
-        <div><strong>{network.completedThisWeek}</strong><span>deliveries completed this week</span></div>
-        <div><strong>{network.completedTotal}</strong><span>all-time deliveries completed</span></div>
-        <div><strong>{network.averagePantriesHelpedPerDay}</strong><span>average pantries helped per day</span></div>
       </section>
 
       <section className="routesSection" id="routes">
@@ -481,7 +470,7 @@ export default function Home() {
         <div className="howIntro"><span className="kicker">WHY BAKEDBOSTON</span><h2>From surplus<br />to supper.</h2><p>A simple act, coordinated intelligently.</p></div>
         <div className="howStory">
           <p className="howStoryLead">Edible food is often discarded because a bakery cannot move it in the narrow window when it is still fresh—at the same time that local food-access organizations are under growing pressure. BakedBoston coordinates the people, places, and timing needed to turn that gap into a reliable delivery.</p>
-          <div className="problemStats">
+          <div className="problemStats" id="impact">
             <a href="https://magazinebbm.com/blog/food-waste-and-the-problem-of-bakery-product-loss-4003" target="_blank" rel="noreferrer" className="problemStat">
               <strong>10–25%</strong><span>of bakery product can be discarded each day.<i>Source ↗</i></span>
             </a>
@@ -498,17 +487,7 @@ export default function Home() {
       </section>
 
       <section className="modelSection" id="model">
-        <div>
-          <span className="kicker light">THE OPERATIONS RESEARCH</span>
-          <h2>Less waste is<br />a solvable problem.</h2>
-        </div>
         <div className="modelCopy">
-          <p>BakedBoston is a research-informed routing tool for moving bakery surplus to local pantries while it can still be used. It finds routes that work in the real world, then recommends the option with the strongest overall community impact.</p>
-          <div className="modelDetails">
-            <div><strong>Available when needed</strong><p>Only bakeries, pantries, and volunteers with compatible schedules are considered.</p></div>
-            <div><strong>Designed for impact</strong><p>Routes are compared by food recovery, pantry service, environmental impact, and driver practicality.</p></div>
-            <div><strong>Built for the community</strong><p>Multiple volunteer requests can be coordinated so one pickup is not offered twice.</p></div>
-          </div>
           <div className="modelResearch">
             <span className="kicker light">RESEARCH FOUNDATION</span>
             <p>
