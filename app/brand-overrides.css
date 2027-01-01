@@ -31,6 +31,19 @@ body :is([class*="section" i]).simulatorComparisonSurface:not(.demoRouteBadge):n
   background-color: #fae3d7 !important;
 }
 
+body #replay :is(
+  [class*="hero" i], [class*="section" i], [class*="card" i],
+  [class*="panel" i], [class*="workspace" i], [class*="page" i],
+  [class*="summary" i], [class*="banner" i], [class*="notice" i],
+  [class*="badge" i], [class*="metric" i], [class*="step" i],
+  [class*="field" i], [class*="dialog" i], [class*="toolbar" i]
+):not(.demoRouteBadge):not(.demoNodePin):not(.routeNumber):not(.pin),
+body #replay .solveStats > div,
+body #replay .emptyState,
+body #replay button {
+  background-color: #fff2ca !important;
+}
+
 .legalBrand img.classicBrandMark,
 .adminBrand img.classicBrandMark {
   width: 42px !important;
