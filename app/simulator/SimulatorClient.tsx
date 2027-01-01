@@ -740,7 +740,7 @@ export function SimulatorClient({ data }: Props) {
         ) : null}
       </section>
 
-      <section className={styles.hero}>
+      <section className={`${styles.hero} simulatorHeroSurface`}>
         <div>
           <p className={styles.eyebrow}>ROUTE SIMULATOR</p>
           <h1 className={styles.heroTitle}>See how food-rescue routes are compared.</h1>
