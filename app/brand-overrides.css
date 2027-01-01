@@ -84,3 +84,98 @@ body .homeNavLink {
   body nav.homeNav { flex-wrap: wrap !important; }
   body .homeHeaderIdentity { flex-wrap: wrap !important; }
 }
+
+body .routesSection .sectionHeading h2 {
+  margin-top: 0 !important;
+}
+
+body .driverRoadmap {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) 310px !important;
+  gap: 24px !important;
+  align-items: center !important;
+  margin: 0 0 34px !important;
+  padding: 24px !important;
+  border: 1px solid #dbe3da !important;
+  background: #ffffff !important;
+  box-shadow: 6px 6px 0 #e3eee5 !important;
+}
+
+body .roadmapSteps {
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+  min-width: 0 !important;
+}
+
+body .appQr {
+  display: flex !important;
+  align-items: center !important;
+  gap: 14px !important;
+  min-width: 0 !important;
+  padding: 16px !important;
+  border: 1px solid #dbe3da !important;
+  background: #f7f3e8 !important;
+  color: #17372b !important;
+  text-decoration: none !important;
+}
+
+body .qrImage {
+  flex: 0 0 92px !important;
+  width: 92px !important;
+  height: 92px !important;
+  padding: 4px !important;
+  border: 1px solid #aebdb5 !important;
+  background: #ffffff !important;
+  box-shadow: none !important;
+  object-fit: contain !important;
+}
+
+body .appQrCopy {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 6px !important;
+  min-width: 0 !important;
+}
+
+body .appQrEyebrow {
+  color: #657a6e !important;
+  font: 10px Arial, sans-serif !important;
+  font-weight: 700 !important;
+}
+
+body .appQrCopy strong {
+  color: #17372b !important;
+  font: 700 17px/1.15 Georgia, serif !important;
+}
+
+body .appQrCopy small {
+  color: #576e62 !important;
+  font: 12px/1.4 Arial, sans-serif !important;
+}
+
+body .appStoreLink {
+  display: inline-block !important;
+  margin-top: 3px !important;
+  padding: 6px 9px !important;
+  border: 1px solid #17372b !important;
+  background: #ffffff !important;
+  color: #17372b !important;
+  font: 12px Arial, sans-serif !important;
+  text-decoration: none !important;
+}
+
+@media (max-width: 1000px) {
+  body .driverRoadmap { grid-template-columns: 1fr !important; }
+  body .appQr { justify-self: center !important; width: min(100%, 460px) !important; }
+}
+
+@media (max-width: 600px) {
+  body .driverRoadmap { padding: 18px !important; }
+  body .roadmapSteps { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  body .appQr { width: 100% !important; gap: 12px !important; padding: 12px !important; }
+  body .qrImage { flex-basis: 78px !important; width: 78px !important; height: 78px !important; }
+  body .appQrCopy strong { font-size: 16px !important; }
+  body .appQrCopy small { font-size: 11px !important; }
+}

@@ -51,7 +51,7 @@ export default function Home() {
           <p>BakedBoston applies mixed-integer optimization and a driver-acceptance model to assign feasible bakery-to-pantry routes, balancing food distributed, pantry coverage and fairness, volunteer fit, and net CO₂e benefit.</p>
           <div className="heroActions">
             <button className="primary" onClick={() => document.getElementById("routes")?.scrollIntoView({ behavior: "smooth" })}>Volunteer to drive <span>↓</span></button>
-            <a className="textButton" href="/simulator">Explore the model simulation <span>↗</span></a>
+            <button className="primary" type="button" onClick={() => window.location.assign("/simulator")}>Explore the model simulation <span>↗</span></button>
           </div>
         </div>
 
@@ -85,8 +85,7 @@ export default function Home() {
       <section className="routesSection" id="routes">
         <div className="sectionHeading">
           <div>
-            <span className="kicker">VOLUNTEER TO DRIVE</span>
-            <h2>One app. A meaningful trip.</h2>
+            <h2>Volunteer to Drive</h2>
           </div>
           <p>Driver participation happens in the BakedBoston mobile app, so you can choose a route when it fits your day.</p>
         </div>
@@ -98,24 +97,22 @@ export default function Home() {
             <div><span>4</span><b>🥖 Pick up</b><p>Drive to the bakery and collect the food.</p></div>
             <div><span>5</span><b>🥫 Drop off</b><p>Bring it to the pantry and complete the delivery.</p></div>
           </div>
-          <a
-            className="appQr"
-            href={APP_STORE_URL}
-            target="_blank"
-            rel="noreferrer"
-            aria-label="Download BakedBoston on the App Store"
-          >
+          <div className="appQr">
             <img className="qrImage" src={APP_STORE_QR_URL} alt="QR code to download BakedBoston on the App Store" />
-            <strong>Scan to download<br />the BakedBoston app</strong>
-            <small>Driver routes are mobile-only. Tap or scan to open the App Store.</small>
-          </a>
+            <div className="appQrCopy">
+              <span className="appQrEyebrow">BAKEDBOSTON DRIVER APP</span>
+              <strong>Get the app</strong>
+              <small>Scan the code or open the App Store to join a route.</small>
+              <a className="appStoreLink" href={APP_STORE_URL} target="_blank" rel="noreferrer">Download on the App Store ↗</a>
+            </div>
+          </div>
         </div>
       </section>
 
       <section className="howSection" id="how">
-        <div className="howIntro"><span className="kicker">WHY BAKEDBOSTON</span><h2>From surplus<br />to supper.</h2><p>A simple act, coordinated intelligently.</p></div>
+        <div className="howIntro"><h2>Why BakedBoston</h2></div>
         <div className="howStory">
-          <p className="howStoryLead">Edible food is often discarded because a bakery cannot move it in the narrow window when it is still fresh—at the same time that local food-access organizations are under growing pressure. BakedBoston coordinates the people, places, and timing needed to turn that gap into a reliable delivery.</p>
+          <p className="howStoryLead">Edible food is often discarded because a bakery cannot move it in the narrow window when it is still fresh. At the same time, local food-access organizations are under growing pressure. BakedBoston coordinates the people, places, and timing needed to turn that gap into a reliable delivery.</p>
           <div className="problemStats" id="impact">
             <a href="https://magazinebbm.com/blog/food-waste-and-the-problem-of-bakery-product-loss-4003" target="_blank" rel="noreferrer" className="problemStat">
               <strong>10–25%</strong><span>of bakery product can be discarded each day.<i>Source ↗</i></span>
