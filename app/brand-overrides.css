@@ -102,12 +102,15 @@ body .howSection {
   row-gap: 58px !important;
 }
 
-body .howStoryLead {
+body .sectionDescription {
   max-width: 420px !important;
-  margin: 24px 0 0 !important;
   color: #567064 !important;
   font: 17px/1.5 Georgia, serif !important;
   text-align: left !important;
+}
+
+body .howIntro .sectionDescription {
+  margin: 24px 0 0 !important;
 }
 
 @media (max-width: 900px) {
