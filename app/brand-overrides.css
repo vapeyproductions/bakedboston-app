@@ -80,6 +80,21 @@ body .homeNavLink {
   text-decoration: none !important;
 }
 
+body .heroCopy,
+body .heroCopy > p {
+  text-align: left !important;
+}
+
+body .heroActions {
+  display: flex !important;
+  flex-direction: row !important;
+  justify-content: flex-start !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 12px !important;
+  text-align: left !important;
+}
+
 @media (max-width: 600px) {
   body nav.homeNav { flex-wrap: wrap !important; }
   body .homeHeaderIdentity { flex-wrap: wrap !important; }
