@@ -742,7 +742,7 @@ export function SimulatorClient({ data }: Props) {
 
       <section className={`${styles.hero} simulatorHeroSurface`}>
         <div>
-          <h1 className={`${styles.heroTitle} simulatorHeroTitle`}>See how food-rescue routes are compared.</h1>
+          <h1 className={`${styles.heroTitle} simulatorHeroTitle`}>Route Simulator</h1>
           <p className={styles.lede}>
             Replay {payload.scenario.horizonDays} illustrative service days. At each decision time, BakedBoston checks available routes,
             coordinates drivers, and recommends practical pickups and deliveries.
