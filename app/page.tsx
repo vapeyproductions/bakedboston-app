@@ -87,7 +87,7 @@ export default function Home() {
           <div>
             <h2>Volunteer to Drive</h2>
           </div>
-          <p className="sectionDescription">Driver participation happens in the BakedBoston mobile app, so you can choose a route when it fits your day.</p>
+          <p>Driver participation happens in the BakedBoston mobile app, so you can choose a route when it fits your day.</p>
         </div>
         <div className="driverRoadmap">
           <div className="roadmapSteps">
@@ -112,7 +112,7 @@ export default function Home() {
       <section className="howSection" id="how">
         <div className="howIntro">
           <h2>Why BakedBoston</h2>
-          <p className="sectionDescription">Edible food is often discarded because a bakery cannot move it in the narrow window when it is still fresh. At the same time, local food-access organizations are under growing pressure. BakedBoston coordinates the people, places, and timing needed to turn that gap into a reliable delivery.</p>
+          <p className="howStoryLead">Edible food is often discarded because a bakery cannot move it in the narrow window when it is still fresh. At the same time, local food-access organizations are under growing pressure. BakedBoston coordinates the people, places, and timing needed to turn that gap into a reliable delivery.</p>
         </div>
         <div className="howStory">
           <div className="problemStats" id="impact">

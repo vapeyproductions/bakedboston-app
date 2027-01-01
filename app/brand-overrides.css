@@ -97,27 +97,38 @@ body .heroActions {
 
 body .howSection {
   display: grid !important;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr) !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   column-gap: 6vw !important;
   row-gap: 58px !important;
 }
 
-body .sectionDescription {
+body .howIntro { grid-column: 1 !important; }
+body .howStory { grid-column: 2 / 4 !important; }
+
+body .problemStats {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  max-width: 580px !important;
+  margin: 30px auto 0 !important;
+  gap: 22px !important;
+}
+
+body .howStoryLead {
   max-width: 420px !important;
+  margin: 24px 0 0 !important;
   color: #567064 !important;
   font: 17px/1.5 Georgia, serif !important;
   text-align: left !important;
 }
 
-body .howIntro .sectionDescription {
-  margin: 24px 0 0 !important;
-}
-
 @media (max-width: 900px) {
   body .howSection { grid-template-columns: 1fr !important; }
+  body .howIntro,
+  body .howStory { grid-column: auto !important; }
 }
 
 @media (max-width: 600px) {
+  body .problemStats { grid-template-columns: 1fr !important; }
   body nav.homeNav { flex-wrap: wrap !important; }
   body .homeHeaderIdentity { flex-wrap: wrap !important; }
 }
