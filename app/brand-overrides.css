@@ -18,6 +18,10 @@ body :is([class*="hero" i]).simulatorHeroSurface:not(.demoRouteBadge):not(.demoN
   background-color: #fae3d7 !important;
 }
 
+body :is([class*="section" i]).simulatorComparisonSurface:not(.demoRouteBadge):not(.demoNodePin):not(.routeNumber):not(.pin) {
+  background-color: #fae3d7 !important;
+}
+
 .legalBrand img.classicBrandMark,
 .adminBrand img.classicBrandMark {
   width: 42px !important;

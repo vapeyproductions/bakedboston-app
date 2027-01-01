@@ -1242,7 +1242,7 @@ export function SimulatorClient({ data }: Props) {
         </div>
       </section>
 
-      <section className={styles.comparisonSection} data-placement="after-walkthrough" id="comparison">
+      <section className={`${styles.comparisonSection} simulatorComparisonSurface`} data-placement="after-walkthrough" id="comparison">
         <div className={styles.sectionHeading}>
           <div>
             <p className={styles.eyebrow}>MODEL COMPARISON</p>
