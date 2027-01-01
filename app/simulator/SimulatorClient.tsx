@@ -637,7 +637,7 @@ export function SimulatorClient({ data }: Props) {
   };
 
   return (
-    <main className={styles.page}>
+    <main className={`${styles.page} simulatorPageSurface`}>
       <header className={styles.header}>
         <div className={styles.headerIdentity}>
           <Link className={styles.brand} href="/" aria-label="BakedBoston home">

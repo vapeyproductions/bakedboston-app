@@ -10,6 +10,10 @@ img.classicBrandMark {
   vertical-align: middle;
 }
 
+body .simulatorPageSurface {
+  background-color: #f5efe3 !important;
+}
+
 .legalBrand img.classicBrandMark,
 .adminBrand img.classicBrandMark {
   width: 42px !important;
