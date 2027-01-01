@@ -762,7 +762,6 @@ export function SimulatorClient({ data }: Props) {
       <section className={styles.replay} id="replay">
         <div className={styles.sectionHeading}>
           <div>
-            <p className={styles.eyebrow}>INTERACTIVE REPLAY</p>
             <h2>Walk through route matching</h2>
           </div>
           <span className={styles.solverPill}>{epoch.solver.status}</span>
