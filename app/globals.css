@@ -24,7 +24,7 @@ h1 em { color:var(--coral); font-weight:400; }
 .heroCopy>p { font:19px/1.55 Georgia,serif; max-width:510px; color:#476256; }
 .heroActions { margin-top:31px; display:flex; align-items:center; gap:26px; }
 .primary { padding:17px 20px; }
-.textButton { border:0; background:transparent; color:var(--forest); border-bottom:1px solid #9cb2a6; padding:10px 0; font-weight:700; }
+.textButton { display:inline-flex; align-items:center; border:0; background:transparent; color:var(--forest); border-bottom:1px solid #9cb2a6; padding:10px 0; font-weight:700; text-decoration:none; }
 .textButton span { margin-left:10px; }
 .trustRow { display:flex; gap:14px; align-items:center; margin-top:40px; }
 .avatars { display:flex; }

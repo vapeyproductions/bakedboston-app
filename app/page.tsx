@@ -17,7 +17,6 @@ const pins = [
 
 export default function Home() {
   const [network, setNetwork] = useState({ bakeries: 0, pantries: 0 });
-  const scrollToHow = () => document.getElementById("how")?.scrollIntoView({ behavior: "smooth", block: "start" });
 
   useEffect(() => {
     void fetch("/api/public/stats", { cache: "no-store" })
@@ -34,25 +33,25 @@ export default function Home() {
 
   return (
     <main>
-      <nav className="nav">
-        <a className="brand" href="#top" aria-label="BakedBoston home">
-          <BrandMark />
-          <span>BakedBoston</span>
-        </a>
-        <div className="navLinks">
-          <a className="navOutline" href="/simulator">Simulator</a>
-          <a className="navOutline" href="/partners">Partner portal</a>
+      <nav className="nav homeNav">
+        <div className="homeHeaderIdentity">
+          <a className="homeBrand" href="#top" aria-label="BakedBoston home">
+            <BrandMark />
+            <span>BakedBoston</span>
+          </a>
+          <a className="homeMenuButton" href="/simulator">Simulator</a>
+        </div>
+        <div className="homeHeaderNav">
+          <a className="homeNavLink" href="/partners">Partner portal</a>
         </div>
       </nav>
 
       <section className="hero" id="top">
         <div className="heroCopy">
-          <div className="eyebrow"><span /> Sustainable logistics, powered by community</div>
-          <h1>Good food.<br /><em>Better routes.</em><br />Zero waste.</h1>
-          <p>We match bakery surplus with nearby food pantries—and give volunteer drivers the smartest route to get it there fresh.</p>
+          <p>BakedBoston applies mixed-integer optimization and a driver-acceptance model to assign feasible bakery-to-pantry routes, balancing food distributed, pantry coverage and fairness, volunteer fit, and net CO₂e benefit.</p>
           <div className="heroActions">
-            <button className="primary" onClick={() => document.getElementById("routes")?.scrollIntoView({ behavior: "smooth" })}>Volunteer to drive <span>↗</span></button>
-            <button className="textButton" onClick={scrollToHow}>See how routing works <span>↓</span></button>
+            <button className="primary" onClick={() => document.getElementById("routes")?.scrollIntoView({ behavior: "smooth" })}>Volunteer to drive <span>↓</span></button>
+            <a className="textButton" href="/simulator">Explore the model simulation <span>↗</span></a>
           </div>
         </div>
 

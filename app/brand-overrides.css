@@ -20,3 +20,67 @@ img.classicBrandMark {
   width: 44px !important;
   height: 44px !important;
 }
+
+body nav.homeNav {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 18px !important;
+}
+
+body .homeHeaderIdentity,
+body .homeHeaderNav {
+  display: flex !important;
+  align-items: center !important;
+  gap: 16px !important;
+  margin: 0 !important;
+}
+
+body .homeBrand {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 11px !important;
+  margin: 0 !important;
+  color: #163d2d !important;
+  font-size: 21px !important;
+  font-weight: 800 !important;
+  text-decoration: none !important;
+}
+
+body .homeBrand span {
+  font-family: Georgia, serif !important;
+  font-size: 25px !important;
+}
+
+body .homeMenuButton {
+  display: inline-block !important;
+  margin: 0 !important;
+  padding: 9px 13px !important;
+  border: 1px solid #113f31 !important;
+  background: transparent !important;
+  color: #113f31 !important;
+  font-size: 12px !important;
+  font-weight: 900 !important;
+  line-height: 1.25 !important;
+  text-decoration: none !important;
+  white-space: nowrap !important;
+}
+
+body .homeMenuButton:hover {
+  background: #113f31 !important;
+  color: #ffffff !important;
+}
+
+body .homeNavLink {
+  display: inline-block !important;
+  margin: 0 !important;
+  color: #113f31 !important;
+  font-size: 14px !important;
+  font-weight: 800 !important;
+  text-decoration: none !important;
+}
+
+@media (max-width: 600px) {
+  body nav.homeNav { flex-wrap: wrap !important; }
+  body .homeHeaderIdentity { flex-wrap: wrap !important; }
+}
