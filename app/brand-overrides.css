@@ -14,8 +14,8 @@ body .simulatorPageSurface {
   background-color: #f5efe3 !important;
 }
 
-body .simulatorHeroSurface {
-  background-color: var(--mint, #dfece3) !important;
+body :is([class*="hero" i]).simulatorHeroSurface:not(.demoRouteBadge):not(.demoNodePin):not(.routeNumber):not(.pin) {
+  background-color: #fae3d7 !important;
 }
 
 .legalBrand img.classicBrandMark,
