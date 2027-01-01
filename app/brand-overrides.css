@@ -22,6 +22,11 @@ body :is([class*="hero" i]).simulatorHeroTitle:not(.demoRouteBadge):not(.demoNod
   background-color: transparent !important;
 }
 
+body :is([class*="card" i]).simulatorHeroCardSurface:not(.demoRouteBadge):not(.demoNodePin):not(.routeNumber):not(.pin) {
+  background-color: #113f31 !important;
+  color: #fffaf0 !important;
+}
+
 body :is([class*="section" i]).simulatorComparisonSurface:not(.demoRouteBadge):not(.demoNodePin):not(.routeNumber):not(.pin) {
   background-color: #fae3d7 !important;
 }

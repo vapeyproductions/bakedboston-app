@@ -748,7 +748,7 @@ export function SimulatorClient({ data }: Props) {
             coordinates drivers, and recommends practical pickups and deliveries.
           </p>
         </div>
-        <aside className={styles.heroCard}>
+        <aside className={`${styles.heroCard} simulatorHeroCardSurface`}>
           <span>{resultMode === "saved" ? "ILLUSTRATIVE SAVED EXAMPLE" : "CUSTOM RUN"}</span>
           <strong>{payload.scenario.horizonDays} days</strong>
           <p>Up to {payload.scenario.driversPerDay} synthetic drivers per day</p>
