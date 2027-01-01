@@ -95,6 +95,25 @@ body .heroActions {
   text-align: left !important;
 }
 
+body .howSection {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr) !important;
+  column-gap: 6vw !important;
+  row-gap: 58px !important;
+}
+
+body .howStoryLead {
+  max-width: 420px !important;
+  margin: 24px 0 0 !important;
+  color: #567064 !important;
+  font: 17px/1.5 Georgia, serif !important;
+  text-align: left !important;
+}
+
+@media (max-width: 900px) {
+  body .howSection { grid-template-columns: 1fr !important; }
+}
+
 @media (max-width: 600px) {
   body nav.homeNav { flex-wrap: wrap !important; }
   body .homeHeaderIdentity { flex-wrap: wrap !important; }

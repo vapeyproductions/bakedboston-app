@@ -110,9 +110,11 @@ export default function Home() {
       </section>
 
       <section className="howSection" id="how">
-        <div className="howIntro"><h2>Why BakedBoston</h2></div>
-        <div className="howStory">
+        <div className="howIntro">
+          <h2>Why BakedBoston</h2>
           <p className="howStoryLead">Edible food is often discarded because a bakery cannot move it in the narrow window when it is still fresh. At the same time, local food-access organizations are under growing pressure. BakedBoston coordinates the people, places, and timing needed to turn that gap into a reliable delivery.</p>
+        </div>
+        <div className="howStory">
           <div className="problemStats" id="impact">
             <a href="https://magazinebbm.com/blog/food-waste-and-the-problem-of-bakery-product-loss-4003" target="_blank" rel="noreferrer" className="problemStat">
               <strong>10–25%</strong><span>of bakery product can be discarded each day.<i>Source ↗</i></span>
